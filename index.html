@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deck Comercial - Neura Orkesta</title>
+    <!-- Google Fonts: Urbanist -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* --- TOKENS (Design System) --- */
+        :root {
+            /* Colores de fondo profundos pero con máxima legibilidad */
+            --color-bg-app: #0B1120;
+            /* Deep Space Blue para el fondo exterior */
+            --color-bg-slide: #111827;
+            /* Pizarrón oscuro para la diapositiva */
+            --color-bg-surface: #1F2937;
+            /* Gris asfalto elegante para las tarjetas */
+            --color-bg-surface-hover: rgba(31, 41, 55, 0.5);
+
+            --color-brand-primary: #deff9a;
+            /* Neura Lime (Intocable) */
+            --color-brand-secondary: #3b82f6;
+            /* Blue Accent (Tu pedido) */
+
+            --color-text-light: #FFFFFF;
+            /* Blanco puro absoluto para textos principales */
+            --color-text-muted: #D1D5DB;
+            /* Gris claro "Silver" (Gray-300) súper legible para el resto */
+            --color-text-placeholder: #9CA3AF;
+            /* Gray */
+
+            --color-border-solid: #374151;
+            --color-border-dashed: #4b5563;
+
+            --spacing-sm: 15px;
+            --spacing-md: 25px;
+            --spacing-lg: 40px;
+            --spacing-xl: 60px;
+
+            --border-radius-md: 12px;
+            --border-radius-lg: 16px;
+
+            --shadow-slide: 0 20px 40px rgba(0, 0, 0, 0.4);
+            --shadow-image: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- 1. SETUP & RESET --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--color-bg-app);
+            display: grid;
+            gap: var(--spacing-lg);
+            grid-template-columns: 1fr;
+            margin: 0;
+            min-height: 100vh;
+            padding: var(--spacing-lg) 0;
+            place-items: center;
+        }
+
+        /* Slide Container constraints */
+        .slide-container {
+            align-items: center;
+            background-color: var(--color-bg-slide);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-slide);
+            display: flex;
+            flex-direction: column;
+            font-family: 'Urbanist', sans-serif;
+            height: 720px;
+            justify-content: center;
+            overflow: hidden;
+            padding: var(--spacing-xl);
+            position: relative;
+            width: 1280px;
+        }
+
+        /* --- BACKGROUND DESIGN (Gradient Blobs) --- */
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: -250px;
+            right: -250px;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(222, 255, 154, 0.06) 0%, rgba(15, 23, 42, 0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slide-container::after {
+            content: '';
+            position: absolute;
+            bottom: -250px;
+            left: -250px;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.04) 0%, rgba(15, 23, 42, 0) 70%);
+            /* #3b82f6 equivalent */
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .slide-container>* {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- 2. TYPOGRAPHY & COLORS --- */
+        .slide-container h1,
+        .slide-container h2,
+        .slide-container h3,
+        .slide-container h4 {
+            color: var(--color-text-light);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .slide-container h1 span,
+        .slide-container h2 span,
+        .slide-container h3 span,
+        .slide-container .highlight {
+            color: var(--color-brand-primary);
+        }
+
+        .slide-container p,
+        .slide-container li,
+        .slide-container .subtitle,
+        .slide-container .number-label {
+            color: var(--color-text-muted);
+            font-weight: 400;
+        }
+
+        .slide-container h1 {
+            font-size: 80px;
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+
+        .slide-container h2.slide-title {
+            font-size: 55px;
+            margin-bottom: var(--spacing-lg);
+            text-align: left;
+            width: 100%;
+            letter-spacing: -0.5px;
+        }
+
+        .slide-container h3 {
+            font-size: 32px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .slide-container p {
+            font-size: 22px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .slide-container .content-area {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* --- 3. LAYOUT DEFINITIONS --- */
+        .title-layout {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .title-layout .subtitle {
+            font-size: 26px;
+            max-width: 800px;
+            line-height: 1.4;
+        }
+
+        .two-column {
+            align-items: center;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-xl);
+            width: 100%;
+        }
+
+        .two-column ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .two-column li {
+            position: relative;
+            padding-left: 35px;
+            margin-bottom: var(--spacing-md);
+            font-size: 22px;
+            line-height: 1.5;
+        }
+
+        .two-column li::before {
+            content: '\f058';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 4px;
+            color: var(--color-brand-primary);
+            font-size: 20px;
+        }
+
+        /* --- IMAGE PLACEHOLDERS --- */
+        .image-wrapper {
+            border-radius: var(--border-radius-lg);
+            height: 420px;
+            max-width: 100%;
+            overflow: hidden;
+            width: 100%;
+            border: 1px solid var(--color-border-solid);
+            background-color: var(--color-bg-app);
+            box-shadow: var(--shadow-image);
+            display: flex;
+        }
+
+        .image-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--color-bg-surface-hover);
+            border: 2px dashed var(--color-border-dashed);
+            color: var(--color-text-placeholder);
+            font-size: 22px;
+            font-weight: 500;
+            text-align: center;
+            padding: var(--spacing-lg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide-container.bleed-image-layout {
+            align-items: start;
+            display: grid;
+            gap: 50px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            padding: 0;
+        }
+
+        .slide-container.bleed-image-layout>.content-container {
+            padding: var(--spacing-xl) 0 var(--spacing-xl) var(--spacing-xl);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .slide-container.bleed-image-layout>.image-container {
+            height: 100%;
+            overflow: hidden;
+            width: 100%;
+            background-color: var(--color-bg-app);
+        }
+
+        .slide-container.bleed-image-layout .image-placeholder {
+            border-left: 2px dashed var(--color-border-dashed);
+            border-top: none;
+            border-bottom: none;
+            border-right: none;
+            border-radius: 0;
+        }
+
+        .slide-container.bleed-image-layout .bleed-text-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .tiled-content {
+            align-items: stretch;
+            display: flex;
+            gap: var(--spacing-lg);
+            justify-content: center;
+            width: 100%;
+        }
+
+        .tile {
+            align-items: flex-start;
+            background-color: var(--color-bg-surface);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--color-border-solid);
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: flex-start;
+            padding: var(--spacing-lg) 30px;
+            text-align: left;
+        }
+
+        .tile .icon {
+            color: var(--color-brand-primary);
+            font-size: 48px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .two-column.tiled {
+            align-items: stretch;
+        }
+
+        .two-column.tiled>div {
+            background-color: var(--color-bg-surface);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--color-border-solid);
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .bullet-list {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .bullet-list ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .bullet-list li {
+            padding-left: var(--spacing-xl);
+            position: relative;
+            font-size: 24px;
+            line-height: 1.4;
+        }
+
+        .bullet-list i {
+            color: var(--color-brand-primary);
+            font-size: 32px;
+            left: 0;
+            position: absolute;
+            top: 0;
+            text-align: center;
+            width: 40px;
+        }
+
+        .bullet-list li strong {
+            color: var(--color-text-light);
+            font-weight: 700;
+        }
+
+        /* Testimonial / Social Proof Layout */
+        .social-proof-tile {
+            align-items: center;
+            background-color: var(--color-bg-surface);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--color-border-solid);
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: flex-start;
+            padding: var(--spacing-lg) 30px;
+            text-align: center;
+        }
+
+        .social-proof-tile h3 {
+            color: var(--color-brand-primary);
+            font-size: 28px;
+            margin-bottom: var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .social-proof-tile h4 {
+            color: var(--color-text-light);
+            font-size: 20px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .rounded-image-layout .image-wrapper {
+            border-radius: 50%;
+            flex-shrink: 0;
+            height: 380px;
+            width: 380px;
+            max-width: 380px;
+            margin: 0 auto;
+            border: 4px solid var(--color-brand-primary);
+            box-shadow: 0 0 30px rgba(222, 255, 154, 0.15);
+            padding: 0;
+        }
+
+        .rounded-image-layout .image-placeholder {
+            border-radius: 50%;
+            border: none;
+            background-color: transparent;
+        }
+
+        .highlight-numbers-layout>div:first-child {
+            flex: 0 0 40%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .highlight-numbers-layout .number {
+            color: var(--color-brand-primary);
+            font-size: 160px;
+            font-weight: 800;
+            font-family: 'Urbanist', sans-serif;
+            line-height: 0.9;
+            text-shadow: 0 0 40px rgba(222, 255, 154, 0.2);
+        }
+
+        .highlight-numbers-layout .number span {
+            font-size: 80px;
+        }
+
+        .highlight-numbers-layout .number-label {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--color-text-light);
+            margin-top: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .qa-layout {
+            margin: 0 auto;
+            text-align: center;
+            width: 100%;
+            align-self: center;
+        }
+
+        .qa-layout h2 {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .qa-layout p {
+            font-size: 28px;
+        }
+
+        .qa-layout .contact-info {
+            color: var(--color-bg-app);
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 50px;
+            padding: 25px 50px;
+            border: none;
+            border-radius: 50px;
+            display: inline-block;
+            background-color: var(--color-brand-primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-decoration: none;
+            border: 2px solid var(--color-brand-primary);
+            transition: all 0.3s ease;
+        }
+
+        .qa-layout .contact-info:hover {
+            transform: translateY(-5px) scale(1.05);
+            background-color: transparent;
+            color: var(--color-brand-primary);
+        }
+
+        /* --- THREE COLUMN CARDS --- */
+        .three-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-lg);
+            width: 100%;
+        }
+
+        .card {
+            background-color: var(--color-bg-surface);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--color-border-solid);
+            padding: var(--spacing-lg) var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--color-brand-primary);
+        }
+
+        .card .icon-wrapper {
+            background: linear-gradient(135deg, rgba(222, 255, 154, 0.1), transparent);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--spacing-md);
+            border: 1px solid rgba(222, 255, 154, 0.2);
+        }
+
+        .card i {
+            font-size: 32px;
+            color: var(--color-brand-primary);
+        }
+
+        .card h4 {
+            font-size: 24px;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-text-light);
+        }
+
+        .card p {
+            font-size: 18px;
+            line-height: 1.5;
+            color: var(--color-text-muted);
+            margin-bottom: 0;
+        }
+
+        /* --- PERSISTENT FOOTER --- */
+        .slide-footer {
+            position: absolute;
+            bottom: var(--spacing-md);
+            left: var(--spacing-xl);
+            right: var(--spacing-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .slide-footer .logo {
+            font-weight: 800;
+            color: var(--color-text-muted);
+            letter-spacing: 1px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .slide-footer .logo span {
+            color: var(--color-brand-primary);
+        }
+
+        .slide-footer .page-number {
+            color: var(--color-text-placeholder);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* --- CHAT UI (Slide 7) --- */
+        .mock-chat-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: var(--spacing-lg);
+            background-color: var(--color-bg-app);
+            border-radius: inherit;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            font-size: 18px;
+            line-height: 1.4;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .chat-user {
+            align-self: flex-end;
+            background-color: var(--color-bg-surface-hover);
+            color: var(--color-text-light);
+            border-bottom-right-radius: 4px;
+            border: 1px solid var(--color-border-solid);
+            animation-delay: 0.2s;
+        }
+
+        .chat-ai {
+            align-self: flex-start;
+            background-color: rgba(222, 255, 154, 0.1);
+            color: var(--color-text-light);
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(222, 255, 154, 0.3);
+            animation-delay: 1.2s;
+        }
+
+        .chat-ai span {
+            color: var(--color-brand-primary);
+            font-weight: 700;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- TEXT HIGHLIGHT MAGIC --- */
+        mark.neon-highlight {
+            background-color: rgba(222, 255, 154, 0.15);
+            color: var(--color-text-light);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            box-shadow: inset 0 -10px 0 rgba(222, 255, 154, 0.2);
+        }
+
+        /* --- QR SPACING --- */
+        .qr-placeholder {
+            width: 180px;
+            height: 180px;
+            background-color: var(--color-text-light);
+            border: 8px solid var(--color-bg-surface);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .qr-placeholder::after {
+            content: "\f029";
+            /* QR icon FontAwesome */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: var(--color-bg-app);
+            font-size: 80px;
+        }
+
+        /* --- PDF EXPORT RULES --- */
+        @page {
+            size: 1280px 720px;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background-color: var(--color-bg-app);
+                margin: 0;
+                padding: 0;
+                display: block;
+            }
+
+            .slide-container {
+                box-shadow: none;
+                margin: 0;
+                border: none;
+                border-radius: 0;
+                width: 1280px;
+                height: 720px;
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .slide-container::before,
+            .slide-container::after {
+                /* Asegura que los gradientes se impriman */
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Slide 1: Title_Slide -->
+    <div class="slide-container" id="slide1">
+        <div class="title-layout">
+            <h1>Neura <span>Orkesta</span></h1>
+            <p class="subtitle">El motor de operaciones inteligente para escalar tu negocio sin sumar caos.</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: El Dolor (Agresivo) -->
+    <div class="slide-container" id="slide2">
+        <h2 class="slide-title">El <span>caos manual</span> frena su crecimiento</h2>
+        <div class="content-area">
+            <div class="three-cards">
+                <div class="card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-hourglass-empty"></i></div>
+                    <h4>40hrs Perdidas</h4>
+                    <p>Su equipo desperdicia talento y tiempo cargando datos a mano cada semana.</p>
+                </div>
+                <div class="card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-copy"></i></div>
+                    <h4>Datos Duplicados</h4>
+                    <p>Información repetida en planillas que genera fricción y errores contables ocultos.</p>
+                </div>
+                <div class="card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-eye-low-vision"></i></div>
+                    <h4>Decisión a Ciegas</h4>
+                    <p>Sin datos unificados en tiempo real, la gerencia gestiona solo por intuición.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">02</div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Bleed_Image_Right -->
+    <div class="slide-container bleed-image-layout" id="slide3">
+        <div class="content-container">
+            <h2 class="slide-title">Automatizamos lo <span>rutinario</span></h2>
+            <div class="content-area">
+                <div class="bleed-text-side">
+                    <h3
+                        style="font-size: 38px; line-height: 1.2; letter-spacing: -0.5px; margin-bottom: 25px; color: var(--color-brand-primary); font-weight: 800; text-transform: uppercase;">
+                        Para que los humanos se dediquen a lo extraordinario.
+                    </h3>
+                    <p>Nuestra visión es innegociable: <strong>las máquinas deben ejecutar lo predecible para que las
+                            personas puedan crear, liderar y expandir.</strong></p>
+                    <p>Neura actúa como el sistema nervioso de su operación. Al sincronizar la calle, el depósito y la
+                        venta de forma invisible, le devolvemos a su talento el activo más valioso para escalar:
+                        <strong>el tiempo para pensar estratégicamente.</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="image-container">
+            <img src="caos.png" alt="Caos y Solucion"
+                style="width: 100%; height: 100%; object-fit: cover; opacity: 0.8;" />
+        </div>
+        <div class="slide-footer" style="padding-left: 0; padding-right: 0; width: 50%; left: var(--spacing-xl);">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number" style="margin-right: var(--spacing-xl);">03</div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Prueba Social (Adelantada para generar confianza) -->
+    <div class="slide-container" id="slide4">
+        <h2 class="slide-title">Líderes que ya <span>optimizan</span> con nosotros</h2>
+        <div class="content-area">
+            <div class="tiled-content">
+                <div class="social-proof-tile">
+                    <h3>BYGGER</h3>
+                    <h4>Facturación Nativa</h4>
+                    <p>Operando con el SDK de AFIP/ARCA en tiempo real, sin demoras.</p>
+                </div>
+                <div class="social-proof-tile">
+                    <h3>LIMAYEN</h3>
+                    <h4>Stock Sincronizado</h4>
+                    <p>Inventario unificado al instante y sin discrepancias manuales.</p>
+                </div>
+                <div class="social-proof-tile">
+                    <h3>MARMA</h3>
+                    <h4>Neteo de Costos</h4>
+                    <p>Distribución inteligente y cuentas corrientes siempre al día.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">04</div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Features Core -->
+    <div class="slide-container" id="slide5">
+        <h2 class="slide-title">Dato por consecuencia: <span>Cero tipeo</span></h2>
+        <div class="content-area">
+            <div class="three-cards">
+                <div class="card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-cloud-arrow-down"
+                            style="color: var(--color-brand-primary);"></i></div>
+                    <h4 style="margin-bottom: 20px;">1. Ingesta Automática</h4>
+                    <p style="font-size: 16px;">Todo ingreso (PDF, Excel, JPG) se procesa solo. El sistema extrae el
+                        contexto e inyecta los
+                        datos limpios a su operación.</p>
+                </div>
+                <div class="card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-code-merge"
+                            style="color: var(--color-brand-primary);"></i></div>
+                    <h4 style="margin-bottom: 20px;">2. Impacto Unificado</h4>
+                    <p style="font-size: 16px;">Una entrada actualiza stock, alerta a logística y avisa a
+                        tesorería al unísono. Fin del trabajo en silos.</p>
+                </div>
+                <div class="card">
+                    <div class="icon-wrapper"><i class="fa-solid fa-building-columns"
+                            style="color: var(--color-brand-primary);"></i></div>
+                    <h4 style="margin-bottom: 20px;">3. Conciliación Bancaria</h4>
+                    <p style="font-size: 16px;">Cruzamos extractos bancarios con facturas y órdenes para saldar pagos
+                        pendientes en piloto automático. Adiós al punteo.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">05</div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Styled_Bullet_Points -->
+    <div class="slide-container" id="slide6">
+        <h2 class="slide-title">NeuraStock: Control en <span>piloto automático</span></h2>
+        <div class="content-area">
+            <div class="bullet-list">
+                <ul>
+                    <li><i class="fa-solid fa-file-invoice-dollar"></i> <strong>Facturación ARCA nativa:</strong>
+                        Emisión de comprobantes A, B, C y NC en 1 clic con cálculos automáticos.</li>
+                    <li><i class="fa-solid fa-money-bill-transfer"></i> <strong>Cuentas Inteligentes:</strong> Neteo
+                        automático de costos logísticos y saldos al día.</li>
+                    <li><i class="fa-solid fa-boxes-stacked"></i> <strong>Cero Quiebres de Stock:</strong>
+                        Notificaciones predictivas antes de que se quede sin mercadería.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">06</div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Rounded_Image_and_Text -->
+    <div class="slide-container" id="slide7">
+        <h2 class="slide-title">Neura Insight: <span>Diálogo directo</span> con sus datos</h2>
+        <div class="content-area">
+            <div class="two-column rounded-image-layout">
+                <div>
+                    <div class="image-wrapper"
+                        style="border-radius: 16px; border: 1px solid var(--color-border-solid); padding: 0;">
+                        <div class="mock-chat-container">
+                            <div class="chat-bubble chat-user">
+                                Resumime las ventas de ayer
+                            </div>
+                            <div class="chat-bubble chat-ai">
+                                <i class="fa-solid fa-bolt"
+                                    style="color: var(--color-brand-primary); margin-right: 8px;"></i>
+                                Ayer facturamos <span>$142,500</span> (↑12% vs día anterior). Se emitieron 42
+                                comprobantes en ARCA. El producto estrella fue "Cable 5mm".
+                            </div>
+                            <div class="chat-bubble chat-user" style="animation-delay: 2.5s;">
+                                ¿Hubo algún problema de Stock?
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3>Análisis Conversacional</h3>
+                    <p>Olvídese de esperar reportes de Excel a fin de mes.</p>
+                    <p>Converse con su empresa en tiempo real. Exija métricas de rentabilidad por zona o proyecciones de
+                        demanda, y obtenga respuestas en segundos para proteger su caja.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">07</div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Tarjetas Horizontales (Sustituye Viñetas) -->
+    <div class="slide-container" id="slide8">
+        <h2 class="slide-title"><span>Adaptabilidad</span> total a su estructura</h2>
+        <div class="content-area">
+            <div class="two-column" style="gap: var(--spacing-xl); grid-template-columns: 3fr 2fr;">
+                <div style="display: flex; flex-direction: column; gap: var(--spacing-md);">
+                    <div class="card"
+                        style="flex-direction: row; text-align: left; align-items: flex-start; gap: 20px;">
+                        <i class="fa-solid fa-plug" style="font-size: 32px; color: var(--color-brand-primary);"></i>
+                        <div>
+                            <h4 style="margin-bottom: 5px;">Con ERP (Xubio / SAP)</h4>
+                            <p style="font-size: 18px;">Nos acoplamos como capa inteligente para darle velocidad en
+                                tiempo real, sin tocar su sistema core.</p>
+                        </div>
+                    </div>
+                    <div class="card"
+                        style="flex-direction: row; text-align: left; align-items: flex-start; gap: 20px;">
+                        <i class="fa-solid fa-rocket" style="font-size: 32px; color: var(--color-brand-primary);"></i>
+                        <div>
+                            <h4 style="margin-bottom: 5px;">Sin ERP Autónomo</h4>
+                            <p style="font-size: 18px;">Funcionamos como su sistema operativo principal, inmediato e
+                                intuitivo desde el primer día.</p>
+                        </div>
+                    </div>
+                    <div class="card"
+                        style="flex-direction: row; text-align: left; align-items: flex-start; gap: 20px;">
+                        <i class="fa-solid fa-gauge-high"
+                            style="font-size: 32px; color: var(--color-brand-primary);"></i>
+                        <div>
+                            <h4 style="margin-bottom: 5px;">Cero Fricción</h4>
+                            <p style="font-size: 18px;">Despliegues ágiles en semanas, evitando las traumáticas
+                                implementaciones tradicionales de 6 meses.</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <img src="implementacion.png" alt="Implementación Rápida"
+                        style="width: 100%; border-radius: var(--border-radius-lg); border: 1px solid var(--color-border-solid); box-shadow: var(--shadow-image);" />
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">08</div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Nuestro ADN (Cierre emocional/lógico) -->
+    <div class="slide-container" id="slide9">
+        <h2 class="slide-title">Nuestro ADN: <span>Hacedores</span></h2>
+        <div class="content-area">
+            <div class="two-column highlight-numbers-layout">
+                <div>
+                    <div class="number" style="font-size: 120px;">CERO<span>humo</span></div>
+                    <div class="number-label" style="font-size: 20px;">Soluciones reales, hoy.</div>
+                </div>
+                <div>
+                    <h3>Pragmatismo Radical</h3>
+                    <p>Construimos pensando en el chofer, el vendedor y el dueño. Trabajamos con el mandato innegociable
+                        de potenciar su talento humano.</p>
+                    <p>Resolvemos caja, stock y logística al instante. <strong>Medimos nuestro éxito estrictamente en
+                            horas-hombre liberadas para su empresa.</strong></p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">09</div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Q&A -->
+    <div class="slide-container" id="slide10">
+        <div class="qa-layout">
+            <h2>El Desafío <span>24hs</span></h2>
+            <p style="margin-bottom: 40px;">Un dolor concreto. Una solución real.</p>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 60px;">
+                <img src="qr_deck_comercial.png" alt="Escanea para agendar"
+                    style="width: 180px; height: 180px; border-radius: 16px; border: 8px solid var(--color-bg-surface); box-shadow: 0 10px 25px rgba(0,0,0,0.5);" />
+                <div
+                    style="display: flex; flex-direction: column; align-items: flex-start; gap: 25px; text-align: left;">
+                    <a href="mailto:neuracallbot@gmail.com" class="contact-info" style="margin-top: 0;">
+                        <i class="fa-solid fa-arrow-left" style="margin-right: 15px;"></i> Escaneá este QR para agendar
+                        tu demo
+                    </a>
+                    <p
+                        style="font-size: 26px; color: var(--color-text-muted); font-weight: 500; margin: 0; padding-left: 20px;">
+                        <i class="fa-regular fa-envelope"
+                            style="color: var(--color-brand-primary); margin-right: 12px;"></i> neuracallbot@gmail.com
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-footer">
+            <div class="logo">Neura <span>Orkesta</span></div>
+            <div class="page-number">10</div>
+        </div>
+    </div>
+
+</body>
+
+</html>
